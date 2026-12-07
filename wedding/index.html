@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>신랑 ♥ 신부 결혼합니다</title>
+<title>김영우 ♥ 박수영 결혼합니다</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="신랑 ♥ 신부 결혼합니다">
-<meta property="og:description" content="2027년 5월 15일 토요일 오전 11시 · 웨딩홀 이름">
+<meta property="og:title" content="김영우 ♥ 박수영 결혼합니다">
+<meta property="og:description" content="2027년 2월 14일 일요일 오후 12시 30분 · 노비아갈라 동촌점 시그니아홀">
 <meta property="og:image" content="images/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -349,14 +349,15 @@ textarea.field{height:110px;resize:none}
    사진은 wedding/images/ 폴더에 넣고 경로를 적어주세요.
    ===================================================== */
 const CONFIG = {
-  date: '2027-05-15T11:00:00+09:00',          // 예식 일시 (한국시간)
-  groom: { name: '김신랑', en: 'Kim Groom', father: '김아버지', mother: '이어머니', order: '장남' },
-  bride: { name: '이신부', en: 'Lee Bride', father: '이아버지', mother: '박어머니', order: '장녀' },
+  date: '2027-02-14T12:30:00+09:00',          // 예식 일시 (한국시간)
+  groom: { name: '김영우', en: 'Kim Young Woo', father: '', mother: '', order: '아들' },   // 부모님 성함을 넣으면 'OOO · OOO의 아들 김영우'로 표시
+  bride: { name: '박수영', en: 'Park Soo Young', father: '', mother: '', order: '딸' },
   venue: {
-    name: '○○웨딩홀 3층 그랜드홀',
-    en: 'at. Grand Hall, Seoul',
-    address: '서울특별시 ○○구 ○○로 123',
-    lat: 37.5665, lng: 126.9780,               // 지도 표시용 좌표
+    name: '노비아갈라 동촌점 시그니아홀',
+    search: '노비아갈라 동촌점',                // 지도 앱에서 검색할 이름
+    en: 'at. Novia Gala, Signia Hall',
+    address: '',                                // 예: '대구광역시 동구 ○○로 123'
+    lat: null, lng: null,                       // 지도 표시용 좌표 (넣으면 지도가 보여요)
   },
   message: `서로 다른 길을 걸어온 두 사람이
 이제 같은 곳을 바라보며
@@ -380,14 +381,10 @@ const CONFIG = {
   ],
   accounts: {
     '🤵🏻 신랑 측 계좌번호': [
-      ['신랑 김신랑', '○○은행', '000-0000-0000-00'],
-      ['아버지 김아버지', '○○은행', '000-0000-0000-00'],
-      ['어머니 이어머니', '○○은행', '000-0000-0000-00'],
+      ['신랑 김영우', '○○은행', '000-0000-0000-00'],
     ],
     '👰🏻 신부 측 계좌번호': [
-      ['신부 이신부', '○○은행', '000-0000-0000-00'],
-      ['아버지 이아버지', '○○은행', '000-0000-0000-00'],
-      ['어머니 박어머니', '○○은행', '000-0000-0000-00'],
+      ['신부 박수영', '○○은행', '000-0000-0000-00'],
     ],
   },
   snapUploadUrl: '',                           // 예: 구글 드라이브 업로드 폴더 링크
@@ -412,8 +409,9 @@ $$('[data-k]').forEach(el=>{el.textContent=el.dataset.k.split('.').reduce((o,k)=
 document.title=`${C.groom.name} ♥ ${C.bride.name} 결혼합니다`;
 $('#coverDate').textContent=`${Y}.${String(M+1).padStart(2,'0')}.${String(D).padStart(2,'0')}. ${['SUN','MON','TUE','WED','THU','FRI','SAT'][K.getDay()]} ${String(H%12||12).padStart(2,'0')}:${String(MIN).padStart(2,'0')} ${H<12?'AM':'PM'}`;
 $('#whenText').innerHTML=`${fullKo}<br>${esc(C.venue.name)}`;
-$('#groomParents').textContent=`${C.groom.father} · ${C.groom.mother}의 ${C.groom.order} ${C.groom.name}`;
-$('#brideParents').textContent=`${C.bride.father} · ${C.bride.mother}의 ${C.bride.order} ${C.bride.name}`;
+const par=p=>[p.father,p.mother].filter(Boolean).join(' · ');
+$('#groomParents').textContent=par(C.groom)?`${par(C.groom)}의 ${C.groom.order} ${C.groom.name}`:'';
+$('#brideParents').textContent=par(C.bride)?`${par(C.bride)}의 ${C.bride.order} ${C.bride.name}`:'';
 $('#thanksNames').textContent=`신랑 ${C.groom.name} ෆ 신부 ${C.bride.name}`;
 $('#thanksDate').textContent=fullKo;
 $('#rsvpMeta').innerHTML=`신랑 ${esc(C.groom.name)} · 신부 ${esc(C.bride.name)}<br>${fullKo}<br>${esc(C.venue.name)}`;
@@ -455,9 +453,9 @@ function tick(){
 tick();setInterval(tick,1000);
 
 // 지도 (키 없이 OpenStreetMap 임베드) + 길찾기 버튼
-const {lat,lng}=C.venue,q=encodeURIComponent(C.venue.address);
-$('#map').innerHTML=`<iframe loading="lazy" title="지도" src="https://www.openstreetmap.org/export/embed.html?bbox=${lng-.006},${lat-.004},${lng+.006},${lat+.004}&marker=${lat},${lng}"></iframe>`;
-$('#mapBtns').innerHTML=`<a class="pill naver" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${q}">네이버 지도</a><a class="pill kakao" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${q}">카카오맵</a><a class="pill tmap" href="tmap://route?goalname=${encodeURIComponent(C.venue.name)}&goalx=${lng}&goaly=${lat}">티맵</a>`;
+const {lat,lng}=C.venue,q=encodeURIComponent(C.venue.search||C.venue.address||C.venue.name);
+if(lat==null||lng==null)$('#map').innerHTML='아래 버튼으로 길찾기를 이용해 주세요.';else $('#map').innerHTML=`<iframe loading="lazy" title="지도" src="https://www.openstreetmap.org/export/embed.html?bbox=${lng-.006},${lat-.004},${lng+.006},${lat+.004}&marker=${lat},${lng}"></iframe>`;
+$('#mapBtns').innerHTML=`<a class="pill naver" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${q}">네이버 지도</a><a class="pill kakao" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${q}">카카오맵</a><a class="pill tmap" href="tmap://search?name=${q}">티맵</a>`;
 $('#guide').innerHTML=C.transport.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('');
 
 // 계좌 아코디언
